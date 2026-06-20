@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<body>
+
+  <h3>Music</h3>
+  <audio id="musicMachine" controls></audio>
+
+
+  <script>
+
+    var musicTrackIndex = 0;
+    var musicPosition = 0;
+    
+    var musicPlayList = [                           // 1. Define the musicPlayList array
+      { title: "Track 1", src: "AveMaria_Schola.m4a" },
+      { title: "Track 2", src: "AlmaRedemptorisMater.m4a" },
+      { title: "Track 3", src: "aveMarisStella.m4a" },
+      { title: "Track 4", src: "VeniCreatorSpiritus.m4a" }
+
+    ];
+
+    var musicMachine = document.getElementById('musicMachine');
+   // var musicSource = document.querySelector('#myAudioElem source');
+
+    function loadMusicTrack(index) 
+    {
+      musicTrackIndex = index;
+      musicMachine.src = "../music/" + musicPlayList[index].src;
+
+      //musicSource.src = "../music/" + musicPlayList[index].src;
+     // musicSource.type = 'audio/mp4';
+
+      musicMachine.load();
+    }
+
+   function onMusicTrackEnd()
+   {
+      musicTrackIndex = (musicTrackIndex + 1) % musicPlayList.length;
+      loadMusicTrack(musicTrackIndex);
+      musicMachine.play();
+    }
+
+    function onMusicTrackPause(){ musicPosition = musicMachine.currentTime };  // not the time, to resume
+
+    
+    function saveCurrentMusicPosition() 
+    {
+      musicPosition = musicMachine.currentTime;
+      alert(`Current position is: ${musicPosition.toFixed(2)} seconds.`);
+    }
+
+    function musicPlayFromPosition(seconds) 
+    {
+      if (musicMachine.readyState >= 1)  // Ensure metadata is loaded
+      { musicMachine.currentTime = seconds;
+        musicMachine.play();
+        statusLog.textContent = `Jumped to ${seconds} seconds.`;
+      } 
+      else { console.log("Audio not yet loaded.") }
+    }
+
+   function musicRestart(){ musicPlayFromPosition(musicPosition) }
+   function musicStart(){ musicPlayFromPosition(0) }
+
+
+
+    
+    musicMachine.addEventListener('ended', onMusicTrackEnd);     // To cycle to next song when the current one ends    
+    musicMachine.addEventListener('pause', onMusicTrackPause );  // To remember position when music paused.  To resume there
+
+
+    loadMusicTrack(musicTrackIndex);
+
+    // preload to cache __________________
+
+    async function cacheAudioFile(url) 
+    {
+      var cache = await caches.open('audio-cache-v1');
+      await cache.add(url); // Downloads and stores file permanently in browser storage
+    }
+
+    // Call this anytime to preload.  do a for-loop here over the musicPlayList
+ // cacheAudioFile('track.mp4');
+
+
+  </script>
+
+</body>
+</html>

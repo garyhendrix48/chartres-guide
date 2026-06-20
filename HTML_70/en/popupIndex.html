@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1"><script src="../guide.js"></script></head>
+<body>
+<div class="content glass" id="content" onmouseup='hideDropdownLists()'>
+<!-- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ END OF TOP BOILERPLATE  ^^^^^^^^^^^^^^^^^^^^^^ -->
+<!-- =============================================================================== -->
+<!-- vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv START PAGE CONTENT BELOW THIS LINE vvvvvvvvvvvv -->
+
+
+
+<script>
+
+function doPopups()
+{
+  var divContent = document.getElementById("content");
+  var str = "<h1>Index of Popups</h1>" + "<p>This page is for site developers, but you are welcome to look at it.</p>";
+  var file;
+
+
+  for (var [key, value] of Object.entries(popUpEntries)) 
+  {
+     file = value.fileSrc;
+     file = file ? (": " + file)  :  "";
+     str = str + `<br><ref->${key}</ref-> - ${value.type}${file}`;
+  }
+  divContent.innerHTML = str;
+}
+
+
+
+document.addEventListener("guideJSFinished",  doPopups);
+
+</script>
+
+
+
+
+
+<!-- ^^^^^^^^^^^^^^^^^^^^^^^ put text for page above this line ^^^^^^^^^^^^^^^^^^^^^^^^^  -->
+<!-- ------------------------------------------------------------------------------------ -->
+<!-- VVVVVVVVVVVVVVVVVVVVVVVVV START OF BOTTOM BOILERPLATE  VVVVVVVVVVVVVVVVVVVVVVVVVVVV^ -->
+</div></body></html>
+<!-- VVVVVVVVVVVVVVVVVVVVVVVVV END OF PAGE  VVVVVVVVVVVVVVVVVVVVVVVVVVVV^ -->
+

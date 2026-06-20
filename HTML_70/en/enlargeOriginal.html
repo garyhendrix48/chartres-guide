@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="stylesheet" href="aux_style.css">
+    <script src="guide.js">  </script>
+</head>
+<script>
+  lastWidth = 0;
+  function post()
+  {
+    var width = document.body.clientWidth;
+    if ( width != lastWidth )
+    {
+      lastWidth = width;
+      document.body.style.fontSize =  "" + Math.max( 15, Math.min( 25,  width/35)) + "px";
+    }
+  }
+
+  function parameterFromURL( param )  //  returns  the empty string or parameter value as a STRIN  G
+  {
+    var s;
+    var str = document.URL;
+    var j;
+    var i = str.lastIndexOf( param + "=" );
+    if ( i== -1)  { return "*"; };
+
+    j = param.length + 1;                // the +1 is for the space taken by "="
+    str = str.slice(i+j, str.length); 
+    var i = str.search( "," );
+    if ( i == -1)  { return str };
+
+    return str.slice(0, i);
+  };
+
+
+
+</script>
+<body onload="post()" onresize="post()">
+<div  style="background-color: blue; height: 2em">
+     <img  height="90%" float="left" src="icons/leftAux.png" onclick="window.history.go(-1)">
+</div>
+<!--  ============================  Start page content below this line =============================  -->
+
+
+<script>
+    var photoTag = parameterFromURL( "photoTag" );
+    var divStyle = "width: 100%; border-style: solid; border-width: 2px; border-color: #9999AA; ";
+    var imgStyle =  "width: 100%; border-top: 0px; border-bottom: 2px solid #9999AA; border-left: 0; border-right: 0"; 
+
+    var photo = PHOTOS[photoTag];
+    var text = photo.title;
+    if ( photo.commment    && photo.commment    !== "" ) { text = text + '<br>XXX' + photo.comment };
+    if ( photo.attribution && photo.attribution !== "" ) { text = text + '<br>Attribution: ' + photo.attribution };
+
+    var newHTML =  "<div style='" + divStyle + "'>" 
+                +    "<img style='" + imgStyle + "' class='photo' src='photos/" + photo.src + ".jpg'>" 
+                +    text 
+                +  "</div>";
+    document.write( newHTML )
+
+</script>
+
+
+
+<!--  ============================  End page content above this line =============================  -->
+</body>
+</html>

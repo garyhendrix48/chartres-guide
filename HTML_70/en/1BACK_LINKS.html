@@ -1,0 +1,68 @@
+// EXPERIMENTAL FILE.  NOT IN USE.  Never used.
+
+
+
+
+
+var pageContentString = "<br><br><br><br><br><br><h1>Backlinks</h1><br>";
+
+
+var backlinks = {};  // creation of an object to remember the backlinks
+var referencingPage;
+
+// _________________________________________ TOPIC PAGES ________________________________________
+
+var href;
+var ii=0;
+var pageContentString="<br>";
+
+function loadJSfile(name)
+{
+  referencingPage = name;
+  var script = document.createElement('script');
+  script.onload = onLoadScript;
+  document.head.appendChild(script); 
+  script.src = `${name}.js`;    // once the file loads, the onLoadScript function will be called
+}
+
+
+
+function onLoadScript()
+{
+  ContentDiv.innerHTML=pageContentString;
+  getNextPage();
+}
+
+
+function getNextPage()
+{
+  ii++;
+  if( ii<allSubtopics.length )
+  {
+     href = allSubtopics[ii].href;
+     if ( href.charAt(0) =="*" ) { href = href.substring(1) }
+     log("href=" + href);
+     if ( ["", "glossary", "search", "1DEVELOPER"].includes( href) )
+     {  getNextPage() } // skip computed pages
+     else
+     {
+       loadJSfile(href);
+     }
+  }  
+  else { runAux() }   
+}
+
+function runTopics()
+{
+  contentDiv=window.document.getElementById("content");
+  contentDiv.style="opacity:1; display: block; margin:10px";
+  showEditorsVersion=true;
+  showRouteInfo=true;
+  getNextPage();
+}
+
+
+// _______________________________________________ AUX PAGES _____________________________________
+
+
+onGuideJSFinished( runTopics );

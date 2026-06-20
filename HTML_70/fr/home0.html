@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1"><script src="../guide.js"></script></head>
+<body>
+
+
+<!-- ************  BANNER / NAVIGATION  BAR IS  AUTOMATICALLY INSERTED HERE   -->
+
+
+
+<!-- ************  PAGE MAIN CONTENT   *******************  -->
+
+
+
+<div id="content" class="content tight">
+<br>
+    <p>Select a topic from the outline below, or click <a href="javascript:jumpTo(0)">quick start.</a></p>
+    <div id="topicList"  class="topicListPlacementForHome0">
+    </div>
+
+    <img id="theImage" width="100%">
+
+</div>
+
+
+ <script>
+       function run()  // must wait for code in guide.js to finish running
+       {
+         if ( typeof guideJSFinished === 'undefined'  || !guideJSFinished)
+         {  // then the guide.js code has not run
+           log( "home0 waiting for guide.js" );
+            setTimeout ( run, 100 );
+         }
+         else
+         {
+           document.getElementById("theImage").src = STYL["home0image"][STYLselected];
+           displayTopicList();
+         }
+       } 
+       run();
+  </script>
+
+
+
+
+</body></html>
+<!-- VVVVVVVVVVVVVVVVVVVVVVVVV END OF PAGE  VVVVVVVVVVVVVVVVVVVVVVVVVVVV^ -->
+
+
+
+
+             <script>
+              //  okToHideDropdowns =false;
+             //   document.write(getTopicList());
+             </script>

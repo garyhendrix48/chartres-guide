@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Image Transition System</title>
+
+<style>
+#imageContainer {
+  position: relative;
+  width: 400px;   /* adjust as needed */
+  height: 300px;
+  overflow: hidden;
+}
+
+#imageContainer img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  top: 0;
+  left: 0;
+  object-fit: cover;
+
+  transform-origin: center center;
+  transition: all 0ms linear;
+}
+</style>
+</head>
+
+<body>
+
+<div id="imageContainer">
+  <img id="imgA" src="" />
+  <img id="imgB" src="" />
+</div>
+
+<br>
+
+<button onclick="startDemo()">Start Slideshow</button>
+<button onclick="stopSlideShow()">Stop</button>
+
+<script>
+// =========================
+// IMAGE TRANSITION ENGINE
+// =========================
+let current = "A";
+
+function changeImage(src, transitionType, time) {
+  const imgA = document.getElementById("imgA");
+  const imgB = document.getElementById("imgB");
+
+  const active = current === "A" ? imgA : imgB;
+  const next = current === "A" ? imgB : imgA;
+
+  next.src = src;
+
+  // Reset styles
+  next.style.transition = "none";
+  active.style.transition = "none";
+
+  next.style.opacity = 1;
+  active.style.opacity = 1;
+
+  next.style.transform = "translateX(0) scale(1)";
+  active.style.transform = "translateX(0) scale(1)";
+
+  if (transitionType === "instant" || time === 0) {
+    active.style.opacity = 0;
+    current = current === "A" ? "B" : "A";
+    return;
+  }
+
+  // Force reflow
+  next.offsetHeight;
+
+  // Apply transition timing
+  next.style.transition = `all ${time}ms ease-in-out`;
+  active.style.transition = `all ${time}ms ease-in-out`;
+
+  if (transitionType === "fade") {
+    next.style.opacity = 0;
+    next.offsetHeight;
+
+    next.style.opacity = 1;
+    active.style.opacity = 0;
+  }
+
+  else if (transitionType === "slide-left") {
+    next.style.transform = "translateX(100%)";
+    next.offsetHeight;
+
+    next.style.transform = "translateX(0)";
+    active.style.transform = "translateX(-100%)";
+  }
+
+  else if (transitionType === "slide-right") {
+    next.style.transform = "translateX(-100%)";
+    next.offsetHeight;
+
+    next.style.transform = "translateX(0)";
+    active.style.transform = "translateX(100%)";
+  }
+
+  else if (transitionType === "zoom") {
+    next.style.transform = "scale(1.2)";
+    next.style.opacity = 0;
+
+    next.offsetHeight;
+
+    next.style.transform = "scale(1)";
+    next.style.opacity = 1;
+
+    active.style.transform = "scale(0.8)";
+    active.style.opacity = 0;
+  }
+
+  setTimeout(() => {
+    active.style.transition = "none";
+    active.style.opacity = 0;
+    active.style.transform = "translateX(0) scale(1)";
+    current = current === "A" ? "B" : "A";
+  }, time);
+}
+
+
+// =========================
+// SLIDESHOW WITH PRELOADING
+// =========================
+let slideShowTimer = null;
+let slideIndex = 0;
+let preloadedImages = {};
+
+function slideShow(sourceArray, displayTime) {
+  const TRANSITION_TIME = 1000;
+
+  if (!sourceArray || sourceArray.length === 0) return;
+
+  // Stop existing slideshow
+  stopSlideShow();
+
+  slideIndex = 0;
+  preloadedImages = {};
+
+  // Load first image
+  const firstImg = new Image();
+  firstImg.src = sourceArray[0];
+
+  firstImg.onload = startAfterFirstLoad;
+  if (firstImg.complete) startAfterFirstLoad();
+
+  function startAfterFirstLoad() {
+    changeImage(sourceArray[0], "instant", 0);
+
+    preloadRemaining(sourceArray);
+
+    slideIndex = 1;
+    scheduleNext();
+  }
+
+  function scheduleNext() {
+    slideShowTimer = setTimeout(nextSlide, displayTime);
+  }
+
+  function nextSlide() {
+    const src = sourceArray[slideIndex];
+
+    const transitions = ["fade", "slide-left", "slide-right", "zoom"];
+    const transitionType = transitions[slideIndex % transitions.length];
+
+    changeImage(src, transitionType, TRANSITION_TIME);
+
+    slideIndex = (slideIndex + 1) % sourceArray.length;
+
+    scheduleNext();
+  }
+
+  function preloadRemaining(arr) {
+    for (let i = 1; i < arr.length; i++) {
+      const src = arr[i];
+      if (!preloadedImages[src]) {
+        const img = new Image();
+        img.src = src;
+        preloadedImages[src] = img;
+      }
+    }
+  }
+}
+
+function stopSlideShow() {
+  if (slideShowTimer) {
+    clearTimeout(slideShowTimer);
+    slideShowTimer = null;
+  }
+}
+
+
+// =========================
+// DEMO
+// =========================
+function startDemo() {
+  slideShow([
+    "https://picsum.photos/id/1015/800/600",
+    "https://picsum.photos/id/1016/800/600",
+    "https://picsum.photos/id/1018/800/600",
+    "https://picsum.photos/id/1020/800/600"
+  ], 3000);
+}
+</script>
+
+</body>
+</html>

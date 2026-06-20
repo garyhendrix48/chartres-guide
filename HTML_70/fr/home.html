@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1"><script src="../guide.js"></script></head>
+<body>
+<div class="content glass" id="content" onmouseup='hideDropdownLists()'>
+<!-- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ END OF TOP BOILERPLATE  ^^^^^^^^^^^^^^^^^^^^^^ -->
+<!-- =============================================================================== -->
+<!-- vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv START PAGE CONTENT BELOW THIS LINE vvvvvvvvvvvv -->
+
+
+                 <!--     This dummy home page redirects to a real home page      -->
+                 <!--     with the layout specified by homePageNumber             -->
+
+
+    <script>
+       function directToParticularHome()  // must wait for code in guide.js to finish running
+       {
+         if ( typeof guideJSFinished === 'undefined'  || !guideJSFinished)
+         {  // then the guide.js code has not run
+            setTimeout ( directToParticularHome, 100 );
+         }
+         else
+         {
+           var newURL = "home" + homePageNumber + ".html";
+           newURL = newURL + addParam( encodeLayoutParams(""), "index", currentSubtopic );
+           window.location.href = newURL;
+         }
+       } 
+       directToParticularHome();
+    </script>
+
+
+
+<!-- ^^^^^^^^^^^^^^^^^^^^^^^ put text for page above this line ^^^^^^^^^^^^^^^^^^^^^^^^^  -->
+<!-- ------------------------------------------------------------------------------------ -->
+<!-- VVVVVVVVVVVVVVVVVVVVVVVVV START OF BOTTOM BOILERPLATE  VVVVVVVVVVVVVVVVVVVVVVVVVVVV^ -->
+</div></body></html>
+<!-- VVVVVVVVVVVVVVVVVVVVVVVVV END OF PAGE  VVVVVVVVVVVVVVVVVVVVVVVVVVVV^ -->
+
+

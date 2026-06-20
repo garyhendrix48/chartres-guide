@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1"><script src="../guide.js"></script></head>
+<body>
+
+precontent<br>
+<div class="content glass" id="content" onmouseup='hideDropdownLists()'>
+</div>
+<br>post content
+
+
+<script>
+
+var pageContentString="no page loaded";
+
+var script = document.createElement('script');
+script.onload = onLoadScript;
+script.src = "../js/16thCentury.js";
+
+document.head.appendChild(script); 
+
+function onLoadScript(){ setTimeout(onLoadScript2, 1000) };  // so the guide.js functions will have time to load
+
+function onLoadScript2()
+{
+  contentDiv=window.document.getElementById("content");
+  contentDiv.innerHTML=pageContentString;
+  log("contentDiv.innerHTML=" + contentDiv.innerHTML);
+  setTimeout(showContent(), 1000);
+}
+
+function showContent()
+{
+  log("in showContent");
+  contentDiv=window.document.getElementById("content");
+  contentDiv.style="opacity:1; display: block;";
+}
+
+</script>
+
+
+
+
+
+<!-- ^^^^^^^^^^^^^^^^^^^^^^^ put text for page above this line ^^^^^^^^^^^^^^^^^^^^^^^^^  -->
+<!-- ------------------------------------------------------------------------------------ -->
+<!-- VVVVVVVVVVVVVVVVVVVVVVVVV START OF BOTTOM BOILERPLATE  VVVVVVVVVVVVVVVVVVVVVVVVVVVV^ -->
+</body></html>
+<!-- VVVVVVVVVVVVVVVVVVVVVVVVV END OF PAGE  VVVVVVVVVVVVVVVVVVVVVVVVVVVV^ -->

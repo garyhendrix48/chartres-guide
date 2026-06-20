@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1"><script src="../guide.js"></script>
+    <title>Charrtres Guide</title>
+
+<script>
+
+  // vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv
+  // vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv  MOUSE FUNCTIONS FOR TOPIC-BOX SLIDER  vvvvvvvvvvv
+
+  var swipeStartX = "notSet";           // reset as swipe progresses
+  var swipeStartXinitial = "notSet";    // constant from start of swipe
+  var swipeStarted = false;
+  var initialPageIndex;
+  var timeStamps = [];
+
+  function swipeStart( e )
+  {
+    var slider;
+    var cardNumber;
+    e.stopImmediatePropagation();
+    slider = getSliderFromEvent( e );
+    cardNumber = Math.round( (0 - extractNumber(slider.style.left)) / cardDelta );  ///////////////////////
+    initialPageIndex = slider.children.item(cardNumber).dataset.index; 
+    swipeStartX = xPosition( e );
+    swipeStartXinitial = swipeStartX;
+    timeStamps=[];
+    stamp(  swipeStartX );
+    swipeStarted = true;   
+  }
+
+
+  function mouseSwipeMove( e )  // swpe with mouse requires mouse button to be down
+  {
+    e.stopImmediatePropagation();
+    if ( ! swipeStarted ) {return};
+    if ( ! isMouseDown( e ) ) { return swipeEnd( e ) };
+    slide( e );
+  }
+
+
+  function touchSwipeMove( e )  //  swipe with touch does not require a mouse button down
+  {
+    e.stopImmediatePropagation();
+    if ( ! swipeStarted ) {return};
+    if ( Math.abs( xPosition( e ) -swipeStartXinitial) > cardWidth ) 
+    {
+      // moved too far.  treat as mouse up
+      swipeEnd( e );
+    }
+    else
+    {
+      slide( e );
+    }
+  }
+
+
+  function swipeEnd( e )  // called for both mouseup and mouseout
+  {
+    var cardNumber;
+    var newLeft;
+    var Xfinal;
+    var slider;
+    var swish;
+    var topicIndex = getNumberForTagID( e );
+
+    e.stopImmediatePropagation();
+    if( ! swipeStarted ){ return };
+
+    slider = getSliderFromEvent( e );
+    Xfinal = xPosition( e );
+
+    swish = fastSwish ( Xfinal );
+    if ( swish != 0 )
+    {  // then the user ended the swipe with a fast swish.  
+       // Interpret the fast swish as a movement of a wholee card width left or right
+       Xfinal =  swipeStartXinitial + ( cardWidth * swish );
+    }
+    timeStamps=[];
+
+    slidePosition ( Xfinal, slider )
+    swipeStartX = "notSet";
+    swipeStartXinitial = "notSet";
+    swipeStarted = false;
+
+    cardNumber = Math.round( (0 - extractNumber(slider.style.left)) / cardDelta );
+    switchToCard ( topicIndex, cardNumber );
+  }
+
+
+
+  function dotClick ( topicIndex, cardNumber )
+  {
+    var slider = getSliderFromTopicIndex( topicIndex );
+    var oldCardNumber = Math.round( (0 - extractNumber(slider.style.left)) / cardDelta );
+    initialPageIndex = slider.children.item(oldCardNumber).dataset.index; 
+    switchToCard ( topicIndex, cardNumber );
+  }
+
+
+
+  function switchToCard ( topicIndex, cardNumber )
+  {
+    var newLeft; 
+    var newPageIndex;
+    var slider = getSliderFromTopicIndex( topicIndex );
+    var subtopicTextDiv = sTopicTextDivFromTopicIndex( topicIndex );
+    newLeft = "-" + (cardNumber * cardDelta) + "px";
+    slider.style.left = newLeft;
+    newPageIndex = slider.children.item(cardNumber).dataset.index;
+    if (newPageIndex != initialPageIndex )
+    {
+      subtopicTextDiv.innerHTML =allSubtopics[newPageIndex].text[language]; 
+      document.getElementById( "dotImg" + newPageIndex     ).src="../icons/dotLarge.png"; 
+      document.getElementById( "dotImg" + initialPageIndex ).src="../icons/dotSmall.png";
+      initialCardNumber = cardNumber;
+    }
+    subtopicTextDiv.className = newPageIndex==currentSubtopic ? "selectedTopic"  : "";  // highlight if selected
+    window.getSelection().removeAllRanges();  // fixes accidential selections (as in selection of text) during a swipe.
+  }
+
+
+function arrow( delta, topicIndex) 
+{
+    var slider = getSliderFromTopicIndex( topicIndex );
+    var oldCardNumber = Math.round( (0 - extractNumber(slider.style.left)) / cardDelta );
+    var maxCardNumber = slider.children.length - 1;
+    initialPageIndex = slider.children.item(oldCardNumber).dataset.index; 
+    var newCardNumber = oldCardNumber + delta;
+    if ( newCardNumber < 0 || newCardNumber > maxCardNumber ) { return };
+
+    switchToCard ( topicIndex, newCardNumber );
+}
+
+
+
+
+  function slide( e )
+  {
+    e.stopImmediatePropagation();
+    if ( ! swipeStarted ) { return };
+    var slider = getSliderFromEvent( e );
+    slidePosition ( xPosition( e ), slider );
+  }
+
+
+
+  function slidePosition ( newStartX, slider ) 
+  {
+    stamp( newStartX );
+    newLeft = Math.min( 0, extractNumber(slider.style.left) + newStartX - swipeStartX );
+    newLeft = Math.max( newLeft,  cardWidth - slider.dataset.sliderwidth  );
+    newLeft = "" + newLeft + "px";
+    slider.style.left = newLeft;
+    swipeStartX = newStartX;
+  }
+
+
+  function getSliderFromEvent( e ) {return getSliderFromTopicIndex( getNumberForTagID( e ) )  }
+
+  function getSliderFromTopicIndex( TI ) {return document.getElementById( "slider" + TI )  } 
+
+  function sTopicTextDivFromEvent( e ) {return sTopicTextDivFromTopicIndex( getNumberForTagID( e ) ) }
+
+  function sTopicTextDivFromTopicIndex( TI ) {return document.getElementById( "subTopicText" + TI )  }
+
+
+
+  function getNumberForTagID( e )
+  {                             // e is an event caught by a clickCatcher
+                                // clickCatchers are <div>s placed over a slider.
+                                // there is a unique clickCatcher for each topic
+                                // Every slider has its own clickCatcher.
+                                // This function returns the numeric suffix of the clickCatcher's tag
+                                // clickCatcher tags are "clickCatcher" followed by a number
+    if ( typeof e === 'number' ){ return e } // Tag Id already computed
+    var id = e.target.id;  
+        id = id.substring( 12 );  // "clickCatcher" has 12 characters
+    return id;
+  }
+
+
+
+  function swipeEndUp( e )
+  { 
+    if ( ! swipeStarted ){ return };;
+    if ( swipeStartX == swipeStartXinitial )
+    { 
+      // mouse has not moved, so no swipe started.  
+      // Treat as a mouse click.  Jump to new page.
+      sliderClick( e );
+    }
+    else
+    {
+      // swipe has started.  End the swipe by repositioning the slider.
+      swipeEnd( e );
+    }
+  }
+
+  function swipeEndOut( e )
+  {
+    swipeEnd( e );
+  }
+
+  function sliderClick( e )
+  {
+    var cardNumber;
+    var newPageIndex;
+    var slider = getSliderFromEvent( e );
+    e.stopImmediatePropagation();
+    cardNumber = Math.round( (0 - extractNumber(slider.style.left)) / cardDelta );
+    newPageIndex = slider.children.item(cardNumber).dataset.index;
+   jumpTo( newPageIndex );
+  }
+
+
+  function extractNumber( n )
+  {
+    var m = extractNumberHelper( n );
+    return m;
+  }
+
+
+  function extractNumberHelper( n )
+  {
+
+    if (typeof n === 'number' ) 
+    {
+      if( Number.isNaN( n ) ){ console.log("extractNumber got NaN") }
+      return n;
+    };
+    if (typeof n === 'string' ) 
+    {
+      var m = Number( n );
+      if (typeof m === 'number' && !Number.isNaN( m )) { return m };
+      return extractNumber( n.substring( 0, n.length-1 ));
+    }
+    return 0;   
+  }
+
+  function isMouseDown( e )   // just works for mouse events
+  {
+    var flags = e.buttons !== undefined ? e.buttons : e.which;
+    return (flags & 1) === 1;
+  }
+
+
+
+  function xPosition( e )
+  {
+    var objectWithCoordinates;  
+    if(e.type == 'touchstart' || e.type == 'touchmove' || e.type == 'touchend' || e.type == 'touchcancel')
+    {
+        var evt = (typeof e.originalEvent === 'undefined') ? e : e.originalEvent;
+        objectWithCoordinates = evt.touches[0] || evt.changedTouches[0];
+    } 
+    else 
+    {
+      if (e.type == 'mousedown' || e.type == 'mouseup'  || e.type == 'mousemove' || e.type == 'mouseover'|| 
+          e.type=='mouseout'    || e.type=='mouseenter' || e.type=='mouseleave') 
+      {
+        objectWithCoordinates = e;
+      }
+      else
+      {
+        log("FAILED to find position in xPosition");
+        return NaN;
+      }
+    }
+    return extractNumber( objectWithCoordinates.pageX );
+  }
+
+
+function stamp( xPosition )
+{
+   t = Date.now();
+   timeStamps.unshift({time:t, position: xPosition});
+   while ( t - timeStamps[timeStamps.length-1].time > 300 ){ timeStamps.pop() };
+}
+
+function fastSwish( xPosition )  // a fast swish is a rapid motion at the end of a swwipe, even if over a short distance
+{                                // 300 milliseconds to 1/4 card width is fast enough
+  now = Date.now();
+  var meaningfulDisplacement = cardWidth/4;
+  for (let i=0; i<timeStamps.length; i++)
+  {
+     if ( now - timeStamps.time > 300 )    { return  0 };  //    no swish.  Not enough position change in sufficient time.
+
+     if ( xPosition - timeStamps[i].position > meaningfulDisplacement ) { return  1 };  // swish right
+     if ( timeStamps[i].position - xPosition > meaningfulDisplacement ) { return -1 };  // swish left
+  }
+}
+
+function highlightSelectedSubtopic()  // <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<   ???
+{
+  var t = allSubtopics[currentSubtopic].topic;
+  var cardNumber = indexOfXinArray( allSubtopics[currentSubtopic], t.subtopics );
+  initialPageIndex = t.subtopics[0].index;
+  switchToCard ( t.index, cardNumber )
+}
+
+function indexOfXinArray( x, array )
+{
+    for (let i = 0; i < array.length; i++) {if (array[i] === x) { return i; }};
+    return -1;
+}
+
+
+
+  // ^^^^^^^^^^^^^^^^^^^^^^^^^^^^    END TOPIC-BOX MOUSE FUNCTIONS  ^^^^^^^^^^^^^^^^^^^^^^
+  // ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  // __________________________________________________________________________________________________________________________________________________
+
+
+
+  // vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv
+  // vvvvvvvvvvvvvvvvvvvvvvvvvvv START TOPIC-BOX RENDERING FUNCTIONS vvvvvvvvvvvvvvvvvvvvv
+  // vvvvvvvvvvvvvvvvvvvvvvvvvvv         (RENDER THE OUTLINE)        vvvvvvvvvvvvvvvvvvvvv
+  // vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv
+
+var cardSeparation;                 // WARNING: do not set anything in the var declaration section that uses values rom guide.js, whiich many not have loaded and initialized.
+var cardDelta;
+var consolidateUrTopics = false;
+
+var TOPIC;
+var SUBTOPIC;
+var CARDS;
+var CARDCOUNT;
+var IDNUMBER;
+var LEFTARROW;
+var RIGHTARROW;
+var SELECTED;
+
+function getTopicBoxes()
+{
+   cardSeparation = cardWidth/15;
+   cardDelta = cardWidth + cardSeparation;
+
+  var str = "";
+  var t;
+  var len = topics.length;
+  i = 0;
+  while ( i < len )
+   {      
+     t = topics[i];
+     switch ( t.level )
+     {
+       case "normal":
+          topicBoxStart(t);
+          getSubTopics(t);
+          str = str + topicBoxEnd();
+          i++;
+       break;
+       case "ur":
+          if ( consolidateUrTopics )
+          {
+             topicBoxStart(t);
+             i++;
+             while ( i < len && topics[i].level=="sub")
+             {
+               getSubTopics(topics[i]);
+               i++;
+             }
+             str = str + topicBoxEnd();
+          }
+          else
+          {
+             i++;
+             while ( i < len && topics[i].level=="sub")
+             {
+               t = topics[i];               
+               topicBoxStart(t);
+               getSubTopics(t);
+               str = str + topicBoxEnd();
+               i++;
+             }
+          }
+
+       break;      
+     }
+   }
+  return str;
+};
+
+
+function topicBoxStart( t )
+{
+  TOPIC = t.text[language];
+  if ( t.level="sub" && !consolidateUrTopics ) { TOPIC = t.longtext[language] };
+  SELECTED = (t == allSubtopics[currentSubtopic].topic) ? "selectedTopic" : '';
+  IDNUMBER=t.index;
+  SUBTOPIC = "";
+  CARDS = "";
+  CARDCOUNT = 0;
+  DOTS = "";
+  LEFTARROW  = `<div class="leftArrow"  onclick="javascript:arrow(-1, ${t.index})" ><img src="../icons/cardLeft.png"   width="20px"></div>`;
+  RIGHTARROW = `<div class="rightArrow" onclick="javascript:arrow( 1, ${t.index})" ><img src="../icons/cardRight.png"  width="20px"></div>`;
+}
+
+
+function topicBoxEnd()
+{
+  var SLIDERWIDTH = CARDCOUNT*cardDelta-cardSeparation;
+  var x = 
+    `
+
+
+
+    <div class="topicFrame"><div class="tight" style="position: relative; left: 0px; top:0px">
+        ${LEFTARROW}
+        <div class="topicCenterFrame" id="topicCenter    ${IDNUMBER}">
+          <div id="topicTitle${IDNUMBER}" class="tight ${SELECTED}"><b>${TOPIC}</b></div **topicTtitle> 
+          <div class="viewFrame">
+              <div id="slider${IDNUMBER}" class="slider" width="${SLIDERWIDTH}px" data-sliderwidth="${SLIDERWIDTH}">
+                 ${CARDS}
+              </div **slider>'
+              <div id="clickCatcher${IDNUMBER}" class="clickCatcher"
+                  onmousedown = "swipeStart(event)" 
+                  onmousemove = "mouseSwipeMove(event)" 
+                  onmouseup   = "swipeEndUp(event)" 
+                  onmouseout  = "swipeEndOut(event)"   // do no use an onclick.  handle with mouseup.
+                  ontouchstart = "swipeStart(event)" 
+                  ontouchmove  = "touchSwipeMove(event)" 
+                  ontouchend   = "swipeEndUp(event)" 
+                  ontouchcancel= "swipeEndUp(event)"  >
+              </div **clickCatcher>
+          </div **viewFrame >
+          <div id="subTopicText${IDNUMBER}"  style="font-size: 80%">${SUBTOPIC}</div>
+          <div class="dots">${DOTS}</div>
+        </div **topicCenterFrame>
+        ${RIGHTARROW}
+     </div>
+    </div **topicFrame> 
+    ` ;
+
+   return x;
+}
+
+
+
+
+function getSubTopics(t)
+{
+  var st;
+  var js;
+  var cardContent;
+  var dotImgSrc;
+  var len = t.subtopics.length;
+  for (let i = 0; i < len; i++) 
+                 {
+                   st = t.subtopics[ i ];
+                   if ( SUBTOPIC=="" ) { SUBTOPIC = st.text[language] };
+                   cardContent = getCardContent( st );
+                   CARDS = CARDS +  `
+                                     <div class="subtopicCard" style="left: ${CARDCOUNT*cardDelta}px" data-index=${st.index}>${cardContent}</div>`;
+                   dotImgSrc = "../icons/dotSmall.png"; 
+                   if (CARDCOUNT==0) {dotImgSrc = "../icons/dotLarge.png" };
+                   DOTS = DOTS +  `<img class="aDot" src="${dotImgSrc}"  width="10px"  id="dotImg${st.index}" 
+                                        onclick="javascript:dotClick( ${t.index}, ${CARDCOUNT})"  >`;
+                   CARDCOUNT++;
+                 }
+};
+
+
+
+
+
+function getCardContent( st )        // st is a subtopic object
+{
+  var str = st.cardPhoto;
+  if ( str == "") { // no photo file specified, so return text of suptopic title in a div with padding
+                    return `<div class='tight' style='padding: ${cardHeight/10}px;'>Photo needed for <u>${st.text[language]}</u></div>`};  
+  if ( str.search(/\./) < 0 )  { str = str + ".jpg" };  // if there is a "." in the string, assume file-type specified and don't add jpg
+  return "<img class='tight' src='../photos/cards/" + str + "' height='" + cardHeight + "px'>";
+}
+
+
+
+
+function createPage()
+{
+   var c;
+   var d;
+   if (guideJSFinished !== undefined && guideJSFinished )
+   {
+      d=document.getElementById( "cardCollection" );
+      c = getTopicBoxes();
+      d.innerHTML = c ;
+
+      highlightSelectedSubtopic();
+    }
+    else
+    {
+       setTimeout( createPage, 100 );  // wait and try again
+    }
+}
+
+  // ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  // ^^^^^^^^^^^^^^^^^^^^^^^^^^ ENDT TOPIC-BOX RENDERING FUNCTIONS ^^^^^^^^^^^^^^^^^^^^^^
+
+
+// _________________ pull the trigger to create the pagee _______________________
+
+
+                                    createPage();
+
+
+</script>
+</head>
+
+<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+<!--                                END OF HEAD.  START OF BODY.                           -->
+<!-- _____________________________________________________________________________________ -->
+
+
+
+
+
+<body  ontouchmove  = "touchSwipeMove(event)">
+        <div id="content" class="content" width=100%>
+           <div id="cardCollection" class="cardCollection">
+           </div>
+        </div>
+        <p class="clear"></p>
+
+</body>
+
+
+</html>
+
+

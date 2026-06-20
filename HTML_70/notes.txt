@@ -1,0 +1,69 @@
+Custom tags
+
+  <photo-tag>photoName</photo-tag>       supports width, float, buttonsBelow="true" (for overlays)
+  <gloss-tag>term</gloss-tag>
+  <popup-tag>text to show</popup-tag>    requires ref="popupKey"
+  <topic-tag>text to show</topic-tag>    requires ref="topicKeyString"
+  <ref->text to show</ref->              works as substitute for gloss, popup or topic
+                                         May use ref= or the text may serve as the ref
+  <eval->expression</eval->              value of the expression is substituted
+
+Put this after the last text of a page with floating images to keep footer from scrolling up.
+<span style="clear: both">&nbsp;</span>
+
+
+"LEARN MORE ABOUT"
+
+<p style="margin-bottom:0em">Learn more about:</p>
+<div style="margin-left: 30px">
+  <ref- key="royalPortalsCenter">the Central Portal</ref-><br>
+</div><br>
+
+
+
+
+
+
+<route->If you are following the suggested path, </route->
+
+<route->Next up on the tour is </route->
+
+
+INSERTING THE CONTENT OF LOCAL POPUPS
+<eval->insertLocalPopup( "hours" )</eval->
+
+
+
+
+
+CARD SOURCES
+Ludvig14 Source: https://commons.wikimedia.org/wiki/File:Chartres_Notre-Dame_Windows007_018_2993.jpg
+ Charlemagne offers holy relics at the Church of Aix la-Chapelle.
+ Charlemagne Window.  Bay 7.  Chartres, France.
+
+characters: – 
+
+
+
+https://chartres-prod-d86d54219d40.herokuapp.com/d/sites/0/plans/dbed701c-f099-4314-abf3-f11391344dd2
+
+
+
+
+TO DO LIST
+
+Add mirical stories to camisaPerSe.
+
+Replace card for practical information
+
+consider adding photos to buildingGothic.  But not needed.
+
+could make some foreign pages be native.  Donations, Griffith pages.
+
+Consider a better way to lay out photos so that in wide format, the photo will float beside the relevant text, but in narrow format, it will appear below the text.  As things stand now, it floats beside when wide, but goes above whine narrow, putting photo before text.
+
+Add cross-reference page.  Find places where a page or photo or glossary item is referenced.
+
+
+
+See Ellen's email of Dec 31, 2025, 8:13 AM (5 days ago)

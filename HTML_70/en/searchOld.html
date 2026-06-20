@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1"><script src="../guide.js"></script></head>
+<body>
+<div class="content glass" id="content" onmouseup='hideDropdownLists()'>
+<!-- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ END OF TOP BOILERPLATE  ^^^^^^^^^^^^^^^^^^^^^^ -->
+<!-- =============================================================================== -->
+<!-- vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv START PAGE CONTENT BELOW THIS LINE vvvvvvvvvvvv -->
+
+
+
+
+
+<h1>Search</h1>
+
+
+Look for this word or phrase:   <input type="text" id="phrase1"><br><br>
+and this word or phrase:        <input type="text" id="phrase2"><br><br>
+<button onclick="findInPages()">Search</button>
+
+<div id="searchResults"></div>
+
+
+
+
+
+
+
+
+
+
+<script>
+
+var hits = [];
+var phrase1;
+var phrase2;
+var clipMargin = 40;
+var clip;
+var wholeWordOnly = true;
+
+function findInPages()
+{
+  hits = [];
+  phrase1 = document.getElementById("phrase1").value;
+log("ONE " + phrase1);
+  phrase1 = RegExp.escape(phrase1);
+log("ONE-B " +phrase1);
+//  phrase1 = "" + phrase1;
+//  phrase1 = phrase1.substring(1, phrase1.length-1);1;
+phrase1 = "\\b" + phrase1 + "\\b"
+log("TWO " + phrase1);
+  phrase1 = RegExp( phrase1, "i");
+log("THREE " + phrase1);
+
+  phrase2 = RegExp(RegExp.escape(document.getElementById("phrase2").value), "i");
+
+  log("phrase1=" + phrase1 + "  *** phrase2=" + phrase2 );
+  searchTheTopics()
+}
+
+
+
+
+function consider( pageText )
+{
+  var i = 0;
+  var instances = [];
+  var match = true;
+  while( match )
+  {
+    match = phrase1.exec(pageText);
+    log("CONSIDER i=" + i + " regExp=" + phrase1 + " substringBegins=" + pageText.substring(i, i+40));
+    if  ( match )
+    {
+      clip = ". . ." + pageText.substring( match.index-clipMargin, match.index ) 
+             + "<b>" + match[0] + "</b>" 
+             + pageText.substring( match.index+ match[0].length, match.index+ match[0].length + clipMargin )
+             + ". . .";
+      instances[instances.length] = clip;
+      log("FOUND: " + clip);
+      pageText = pageText.substring(match.index+ match[0].length) ;
+    }
+  }
+  if ( instances.length > 0) {hits[hits.length] = { type: referenceType, key: referenceKey, instances: instances} };
+}
+
+
+
+var href;
+var ii=0;
+var pageDiv;
+var referenceType;
+var referenceKey;
+
+function loadJSfile(name)
+{
+  var script = document.createElement('script');
+  script.onload = onLoadScript;
+  document.head.appendChild(script); 
+  referenceType="topic";
+  referenceKey=name;
+  script.src = `${name}.js`;    // once the file loads, the onLoadScript function will be called
+}
+
+
+
+function onLoadScript()
+{
+log("ON LOAD SCRIPT");
+  pageDiv.innerHTML= pageContentString;
+  consider( pageDiv.textContent );
+  getNextPage();
+}
+
+
+function getNextPage()
+{
+  ii++;
+  if( ii<allSubtopics.length )
+  {
+     href = allSubtopics[ii].href;
+     if ( href.charAt(0) =="*" ) { href = href.substring(1) }
+     log("href=" + href);
+     if ( href=="" || href=="glossary")
+     {  getNextPage() } // skip computed pages
+     else
+     {
+       loadJSfile(href);
+     }
+  }     
+log("HITS=" + hits);
+var instances;
+for( var j=0; j<hits.length; j++ )
+{
+   log("type: " + hits[j].type + " kry:" + hits[j].key );
+   instances = hits[j].instances;
+   for (var k=0; k<instances.length; k++){log( k + " " + instances[k])}
+}
+  showSearchResults();
+}
+
+function searchTheTopics()
+{
+  log("in showContent");
+  contentDiv=window.document.getElementById("content");
+  contentDiv.style="opacity:1; display: block; margin:10px";
+  showEditorsVersion=true;
+  pageDiv = document.createElement("div");
+  getNextPage();
+}
+
+
+
+
+
+
+function showSearchResults()
+{
+  var instances;
+  var str="";
+  var h;
+  var d;
+  for (let i=0; i< hits.length; i++)
+  {
+     h = hits[i];
+     instances = h.instances;
+     str=str + `<br><br>${h.type} ${h.key} #Matches=${instances.length}`;
+     for( let j=0; j<h.instances.length; j++ )
+    {
+       str=str + "<br>" + (j+1) + ":  " + instances[j];
+     }
+  }
+  if ( str == "" ) {str = "No matches found" };
+  d = window.document.getElementById("searchResults");
+  d.innerHTML = str;
+}
+</script>
+
+
+
+
+
+<!-- ^^^^^^^^^^^^^^^^^^^^^^^ put text for page above this line ^^^^^^^^^^^^^^^^^^^^^^^^^  -->
+<!-- ------------------------------------------------------------------------------------ -->
+<!-- VVVVVVVVVVVVVVVVVVVVVVVVV START OF BOTTOM BOILERPLATE  VVVVVVVVVVVVVVVVVVVVVVVVVVVV^ -->
+</div></body></html>
+<!-- VVVVVVVVVVVVVVVVVVVVVVVVV END OF PAGE  VVVVVVVVVVVVVVVVVVVVVVVVVVVV^ -->
