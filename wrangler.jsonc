@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "chartres-guide",
+  "compatibility_date": "2026-06-21",
+  "observability": {
+    "enabled": true
+  },
+  "assets": {
+    "directory": "HTML_70"
+  },
+  "compatibility_flags": [
+    "nodejs_compat"
+  ]
+}
